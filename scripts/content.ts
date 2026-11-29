@@ -104,48 +104,57 @@ const pagesWritten = new Set<string>();
 // cannot lose its icon.
 const ICONS: Record<string, string> = {
   '/tbs': 'Sun',
-  '/tbs/system': 'Cpu',
-  '/tbs/system/system': 'Settings2',
-  '/tbs/system/sound': 'EighthNotes',
-  '/tbs/system/graphics': 'Image',
-  '/tbs/system/debug': 'Bug',
+  '/tbs/engine': 'Cpu',
+  '/tbs/engine/system': 'Settings2',
+  '/tbs/rpg-data': 'Scale',
+  '/tbs/rpg-data/game': 'Database',
+  '/tbs/world': 'Map',
+  '/tbs/world/field': 'Footprints',
+  '/tbs/world/scene': 'Clapperboard',
+  '/tbs/world/map': 'Grid3x3',
   '/tbs/battle': 'Swords',
   '/tbs/battle/battle': 'Sword',
-  '/tbs/battle/game': 'Scale',
   '/tbs/battle/battle_effect': 'Sparkles',
-  '/tbs/field': 'Map',
-  '/tbs/field/field': 'Footprints',
-  '/tbs/field/scene': 'Clapperboard',
-  '/tbs/field/map': 'Grid3x3',
-  '/tbs/interface': 'AppWindow',
-  '/tbs/interface/window': 'PanelsTopLeft',
-  '/tbs/interface/menu': 'List',
-  '/tbs/interface/shop': 'Store',
+  '/tbs/ui': 'AppWindow',
+  '/tbs/ui/window': 'PanelsTopLeft',
+  '/tbs/ui/menu': 'List',
+  '/tbs/ui/shop': 'Store',
+  '/tbs/assets': 'Palette',
+  '/tbs/assets/graphics': 'Image',
+  '/tbs/assets/sound': 'EighthNotes',
+  '/tbs/modding': 'Wrench',
+  '/tbs/modding/debug': 'Bug',
   '/tbs/places': 'MapPin',
   '/tbs/unused': 'Archive',
   '/tbs/code': 'FileCode',
   '/tbs/glossary': 'BookA',
   '/tbs/source': 'Braces',
   '/tla': 'Anchor',
-  '/tla/system': 'Cpu',
-  '/tla/system/system': 'Settings2',
-  '/tla/system/sound': 'EighthNotes',
-  '/tla/system/graphics': 'Image',
-  '/tla/system/debug': 'Bug',
+  '/tla/engine': 'Cpu',
+  '/tla/engine/system': 'Settings2',
+  '/tla/rpg-data': 'Scale',
+  '/tla/rpg-data/game': 'Database',
+  '/tla/world': 'Map',
+  '/tla/world/field': 'Footprints',
+  '/tla/world/scene': 'Clapperboard',
+  '/tla/world/map': 'Grid3x3',
   '/tla/battle': 'Swords',
   '/tla/battle/battle': 'Sword',
-  '/tla/battle/game': 'Scale',
   '/tla/battle/battle_effect': 'Sparkles',
-  '/tla/field': 'Map',
-  '/tla/field/field': 'Footprints',
-  '/tla/field/scene': 'Clapperboard',
-  '/tla/field/map': 'Grid3x3',
-  '/tla/interface': 'AppWindow',
-  '/tla/interface/window': 'PanelsTopLeft',
-  '/tla/interface/menu': 'List',
-  '/tla/interface/shop': 'Store',
+  '/tla/ui': 'AppWindow',
+  '/tla/ui/window': 'PanelsTopLeft',
+  '/tla/ui/menu': 'List',
+  '/tla/ui/shop': 'Store',
+  '/tla/assets': 'Palette',
+  '/tla/assets/graphics': 'Image',
+  '/tla/assets/sound': 'EighthNotes',
+  '/tla/modding': 'Wrench',
+  '/tla/modding/debug': 'Bug',
+  '/tla/sequel': 'GitCompare',
   '/tla/places': 'MapPin',
+  '/tla/code': 'FileCode',
   '/tla/glossary': 'BookA',
+  '/tla/source': 'Braces',
 };
 const INTRODUCTION_ICON = 'House';
 const GUIDE_ICON = 'BookOpen';
@@ -1258,6 +1267,7 @@ const FIXED: [string, string][] = [
   // README links it by its address on the site.
   ['games/tbs/unused', '/tbs/unused'],
   ['games/tbs/src', '/tbs/code'],
+  ['games/tla/src', '/tla/code'],
 ];
 // The root's sidebar label and title: the page that welcomes a reader to the
 // whole site, before either game's own introduction.
@@ -1368,7 +1378,7 @@ function headingOf(key: string): string | undefined {
 // and a game's page is titled by its name alone, without the source's emoji.
 function siteTitle(key: string, heading: string): string {
   if (key === 'games/README.md') return ROOT_LABEL;
-  return heading.replace(/^(?:☀️|⚓️|☀|⚓|🌋)\s*/u, '');
+  return heading.replace(/^(?:☀️|⚓️|☀|⚓|🌋)\s*/u, '').replace(/\s*\(`[^`]+`\)$/, '');
 }
 
 // The page a link in a README goes to: the arranged page, the reference's
