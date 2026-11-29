@@ -122,10 +122,9 @@ const ICONS: Record<string, string> = {
   '/tbs/assets': 'Palette',
   '/tbs/assets/graphics': 'Image',
   '/tbs/assets/sound': 'EighthNotes',
-  '/tbs/modding': 'Wrench',
-  '/tbs/modding/debug': 'Bug',
+  '/tbs/debug': 'Bug',
+  '/tbs/debug/debug': 'Wrench',
   '/tbs/places': 'MapPin',
-  '/tbs/unused': 'Archive',
   '/tbs/code': 'FileCode',
   '/tbs/glossary': 'BookA',
   '/tbs/source': 'Braces',
@@ -148,8 +147,8 @@ const ICONS: Record<string, string> = {
   '/tla/assets': 'Palette',
   '/tla/assets/graphics': 'Image',
   '/tla/assets/sound': 'EighthNotes',
-  '/tla/modding': 'Wrench',
-  '/tla/modding/debug': 'Bug',
+  '/tla/debug': 'Bug',
+  '/tla/debug/debug': 'Wrench',
   '/tla/sequel': 'GitCompare',
   '/tla/places': 'MapPin',
   '/tla/code': 'FileCode',
@@ -1263,9 +1262,6 @@ const FIXED: [string, string][] = [
   [`${BOOK}/tla/glossary.md`, '/tla/glossary'],
   [sceneTable('tbs'), '/tbs/places'],
   [sceneTable('tla'), '/tla/places'],
-  // The Unused page, which unusedPage() writes from the source's comments; a
-  // README links it by its address on the site.
-  ['games/tbs/unused', '/tbs/unused'],
   ['games/tbs/src', '/tbs/code'],
   ['games/tla/src', '/tla/code'],
 ];
@@ -1339,9 +1335,9 @@ function arrange(): Placed {
   // What each front page places: its section pages, places and source.
   for (const game of root.children.filter((n) => n.kind === 'game')) {
     const g = game.key.split('/')[1] as Game;
-    // The places, the Unused page and the source's guide only where the game
+    // The places and the source's guide only where the game
     // has them: a fixed address, or a README for its src folder.
-    const wants = [...sectionPages(g), sceneTable(g), `games/${g}/unused`, `games/${g}/src`].filter((k) => k.endsWith('.md') || fixedUrl(k) || existsSync(join(repo, k, 'README.md')));
+    const wants = [...sectionPages(g), sceneTable(g), `games/${g}/src`].filter((k) => k.endsWith('.md') || fixedUrl(k) || existsSync(join(repo, k, 'README.md')));
     const links = linksOf(game.key, 'last').filter((k) => wants.includes(k));
     for (const k of wants) if (!links.includes(k) && (fixedUrl(k) || existsSync(join(repo, k)))) notes.push(`${game.key} doesn't link ${k}: placed after its links`);
     for (const k of [...links, ...wants.filter((k) => !links.includes(k) && (fixedUrl(k) || existsSync(join(repo, k))))]) {
@@ -1364,7 +1360,7 @@ function arrange(): Placed {
 
 // The derived tree, as the build prints it.
 function printTree(node: Placed, depth = 0): string[] {
-  const title = node.kind === 'root' ? ROOT_LABEL : (headingOf(node.key) ?? headingOf(`${node.key}/README.md`) ?? (node.kind === 'game' ? GAME_TITLE[node.key.split('/')[1] as Game] : undefined) ?? (/scenes\.s$/.test(node.key) ? 'Places' : node.key.endsWith('/unused') ? 'Unused' : node.key));
+  const title = node.kind === 'root' ? ROOT_LABEL : (headingOf(node.key) ?? headingOf(`${node.key}/README.md`) ?? (node.kind === 'game' ? GAME_TITLE[node.key.split('/')[1] as Game] : undefined) ?? (/scenes\.s$/.test(node.key) ? 'Places' : node.key));
   return [`${'  '.repeat(depth)}${title}  ${node.url}`, ...node.children.flatMap((c) => printTree(c, depth + 1))];
 }
 function headingOf(key: string): string | undefined {
@@ -2656,115 +2652,6 @@ function enumOf(name: string) {
 }
 
 // ---------------------------------------------------------------------------
-// The Unused page: what the game keeps but never reaches, each thing in a
-// section of its own made from its own comment. The source marks it in four
-// ways: a comment that says `Unused:` above a declaration, inside a table (a
-// row no lookup reaches) or in a file's summary (a map nothing leads to); a
-// function declared UNUSED; and a name that carries Unused as one of its words.
-// The sections are grouped by the folder guide that explains their code, in
-// the guide's order, and each follows the source's order. The page opens
-// with the glossary's entry for the word.
-
-function unusedPage(files: SourceFile[], root: Placed) {
-  const node = placed.get('games/tbs/unused');
-  if (!node) return;
-  const index = where.get('tbs')!;
-  type Item = { name: string; folder: string; text: string; link: string; gif?: string };
-  const items: Item[] = [];
-  const seen = new Set<string>();
-  const folderOf2 = (path: string) => path.match(/^games\/tbs\/(?:src|include(?:\/unit)?)\/([^/.]+)\//)?.[1] ?? '';
-  const lineLink = (f: SourceFile, line: number) => `<small>In [\`${basename(f.path)}\`, line ${line}](${github}/${f.path}#L${line})</small>`;
-  const add = (f: SourceFile, name: string, text: string, link: string) => {
-    if (seen.has(name)) return;
-    seen.add(name);
-    items.push({ name, folder: folderOf2(f.path), text: linkNames(text, 'tbs', name.replace(/,.*$/, '')), link });
-  };
-  const declItem = (f: SourceFile, d: Decl) => {
-    const at = index.get(d.name);
-    add(at?.file ?? f, d.name, d.doc, `<small>In [\`${basename((at?.file ?? f).path)}\`, line ${(at?.decl ?? d).line}](${at?.url ?? urlOf(f, d)})</small>`);
-  };
-  for (const f of files) {
-    const source = readFileSync(join(repo, f.path), 'utf8');
-    const lines = source.split('\n');
-    const rows = rowsOf(source);
-    // Before the file's own comment come only its guard and blank lines.
-    let code = false;
-    for (let i = 0; i < lines.length; i++) {
-      // A comment on lines of its own: a note after code is the code's.
-      const r = rows[i];
-      if (r.kind !== 'comment' && r.kind !== 'block') {
-        if (!/^\s*$|^#\s*(?:ifndef|define)\s+\w+\s*$/.test(lines[i])) code = true;
-        continue;
-      }
-      let j = r.kind === 'block' ? r.end : i;
-      while (r.kind === 'comment' && rows[j + 1]?.kind === 'comment') j++;
-      const block = lines.slice(i, j + 1);
-      const start = i + 1;
-      const first = !code;
-      code = true;
-      i = j;
-      if (!block.some((l) => /\bUnused:/.test(l))) continue;
-      if (first && f.doc) {
-        const para = f.doc.split(/\n\n/).find((x) => /\bUnused:/.test(x));
-        if (para) add(f, basename(f.path), para, `<small>In [\`${basename(f.path)}\`](${pageOf(f.path)})</small>`);
-        continue;
-      }
-      const owner = f.decls.find((d) => !d.anon && d.line === j + 2 && d.doc);
-      if (owner) {
-        declItem(f, owner);
-        continue;
-      }
-      const around = f.decls.filter((d) => !d.anon && d.line <= start && start < d.line + d.lines).pop();
-      const text = codeDeclared(md(commentLines(block.join('\n').trim()).join('\n')), 'tbs');
-      add(f, around ? `${around.name}, line ${start}` : `${basename(f.path)}, line ${start}`, text, lineLink(f, start));
-    }
-  }
-  // A name that carries Unused as one of its words, after its owner's
-  // (BattleUnusedCounting, scColosseumNavampaMatchUnusedAskToControlCharacter).
-  for (const f of files)
-    for (const d of f.decls) {
-      if (d.anon || index.get(d.name)?.decl !== d) continue;
-      if ((d.kind === 'function' && /\bUNUSED\b/.test(d.signature)) || /(?:^|[a-z0-9])Unused[A-Z]/.test(d.name)) declItem(f, d);
-    }
-
-  // A recording only where one was staged by hand and checked against what
-  // the function says (alchemy-devtools' guide_unused.rs), under the name it
-  // had then (currentName).
-  const staged = [...stored.keys()].filter((p) => /^guides\/unused\/[^/]+\.gif$/.test(p));
-  for (const it of items) it.gif = staged.find((p) => p === `guides/unused/${it.name}.gif` || currentName(basename(p, '.gif'), (n) => n === it.name));
-
-  // The folders in the guide's order.
-  const walkTree = (n: Placed): Placed[] => [n, ...n.children.flatMap(walkTree)];
-  const order = walkTree(root).map((n) => n.key);
-  const guide = (folder: string) => `games/tbs/src/${folder}/README.md`;
-  const rank = (folder: string) => (order.includes(guide(folder)) ? order.indexOf(guide(folder)) : order.length);
-  const folders = [...new Set(items.map((it) => it.folder))].sort((a, b) => rank(a) - rank(b));
-
-  // The opening: the glossary's entry, but for its pointer here, its links
-  // to other entries leading back to the glossary's page.
-  const glossary = readFileSync(join(repo, `${BOOK}/tbs/glossary.md`), 'utf8');
-  const entry = (glossary.match(/\n### Unused\n\n([\s\S]*?)(?=\n### |\n## |(?![\s\S]))/)?.[1] ?? '')
-    .replace(/\s*\[[^\]]*\]\([^)]*unused[^)]*\) collects them\./i, '')
-    .replace(/\]\(#/g, `](${siteLink(`${BOOK}/tbs/glossary.md`)}#`)
-    .trim();
-  const body: string[] = [];
-  if (entry) body.push(`${linkProse(codeProse(entry, 'tbs'), 'tbs')} ([Glossary](${siteLink(`${BOOK}/tbs/glossary.md`)}#unused))`);
-  for (const folder of folders) {
-    const title = headingOf(guide(folder));
-    body.push(`## ${title ? `[${title}](${siteLink(guide(folder))})` : `\`${folder}\``}`);
-    for (const it of items.filter((x) => x.folder === folder)) {
-      const name = it.name.includes(', line ') ? `\`${it.name.replace(/, line .*$/, '')}\`, line ${it.name.replace(/^.*, line /, '')}` : `\`${it.name}\``;
-      const parts = [`### ${name}`];
-      if (it.gif) parts.push(`![\`${it.name}\`, staged: the game never plays this, so its room, flags and leader are set by hand](/${it.gif})`);
-      if (it.text) parts.push(it.text);
-      parts.push(it.link);
-      body.push(parts.join('\n\n'));
-    }
-  }
-  page(fileOf(node), { title: 'Unused', description: firstSentence(entry) }, body.join('\n\n'));
-}
-
-// ---------------------------------------------------------------------------
 // Pictures a README links by relative path: an asset of the games, such as an
 // effect's sheet, served from public/pictures at its path in the repository.
 // Only files git tracks under a game's src or include are copied, so nothing
@@ -2872,7 +2759,6 @@ for (const r of orphans) console.log(`  no reach line names ${r.name} (${r.abili
 for (const [id, at] of placedRecordings) if (at.length > 1) console.log(`  ability ${id} is shown ${at.length} times: ${at.join(', ')}`);
 for (const p of reachProblems) console.log(`  ${p}`);
 for (const game of GAMES) places(all.get(game)!, game);
-unusedPage(all.get('tbs')!, site);
 arrangedSidebar(site);
 const failures = checkArrangement();
 for (const f of failures) console.error(`content: ${f}`);
