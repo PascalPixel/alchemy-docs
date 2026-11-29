@@ -11,7 +11,8 @@ export async function GET(_req: Request, { params }: RouteContext<'/og/docs/[...
   const page = source.getPage(slug.slice(0, -1));
   if (!page) notFound();
 
-  return new ImageResponse(card(page.data.title, page.data.description, appName), cardOptions);
+  const title = page.url === '/' ? 'Golden Sun Decompilation' : page.data.title;
+  return new ImageResponse(card(title, page.data.description, appName), cardOptions);
 }
 
 export function generateStaticParams() {

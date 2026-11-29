@@ -1269,9 +1269,9 @@ const FIXED: [string, string][] = [
   ['games/tbs/src', '/tbs/code'],
   ['games/tla/src', '/tla/code'],
 ];
-// The root's sidebar label and title: the page that welcomes a reader to the
-// whole site, before either game's own introduction.
-const ROOT_LABEL = 'The Alchemy Project';
+// The root's sidebar label and title: the site's Home page, before either
+// game's own introduction.
+const ROOT_LABEL = 'Home';
 
 type Placed = { key: string; url: string; children: Placed[]; parent?: Placed; kind: 'root' | 'game' | 'section' | 'guide' | 'fixed' };
 const placed = new Map<string, Placed>();

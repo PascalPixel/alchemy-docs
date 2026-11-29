@@ -6,8 +6,8 @@ export const dynamic = 'force-static';
 // What an Android phone uses when the site is added to its home screen.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${appName} Docs`,
-    short_name: appName,
+    name: appName,
+    short_name: 'Alchemy',
     start_url: '/',
     display: 'browser',
     background_color: 'hsl(32, 55%, 96%)',

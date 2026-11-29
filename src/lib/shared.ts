@@ -1,6 +1,6 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
-export const appName = 'Alchemy';
+export const appName = 'The Alchemy Project';
 export const docsRoute = '/';
 export const docsImageRoute = '/og/docs';
 export const siteUrl = 'https://alchemy.pascalpixel.com';
