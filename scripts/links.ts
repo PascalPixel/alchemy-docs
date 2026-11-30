@@ -3,6 +3,8 @@
 // that page has. `bun run build` ends with it, so a page that moves or a
 // heading that is renamed fails the build instead of leaving a dead link.
 // The pictures the Blob store serves (vercel.json) and files are not pages.
+// It also fails the build when this repository holds Markdown other than its
+// README.md and CONTRIBUTING.md: what a reader needs goes in one of them.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -64,4 +66,20 @@ for (const [url, path, hash] of links) {
 
 console.log(`links: ${links.length} checked on ${pages.size} pages, ${dead.size} dead`);
 for (const [target, from] of dead) console.log(`  ${target}  from ${from[0]}${from.length > 1 ? ` and ${from.length - 1} more` : ''}`);
-if (dead.size) process.exit(1);
+
+// The repository's own files: what the build writes, the packages and the
+// folders tools keep for themselves (a leading dot, .github aside) are not.
+const repo = fileURLToPath(new URL('..', import.meta.url));
+const NOT_OURS = new Set(['node_modules', 'out', 'build', 'content']);
+const markdown: string[] = [];
+const find = (dir: string) => {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) {
+      if (!NOT_OURS.has(e.name) && (!e.name.startsWith('.') || e.name === '.github')) find(join(dir, e.name));
+    } else if (e.name.endsWith('.md')) markdown.push(join(dir, e.name).slice(repo.length));
+  }
+};
+find(repo);
+const stray = markdown.filter((path) => path !== 'README.md' && path !== 'CONTRIBUTING.md');
+if (stray.length) console.log(`markdown: only README.md and CONTRIBUTING.md belong here, not ${stray.join(', ')}`);
+if (dead.size || stray.length) process.exit(1);

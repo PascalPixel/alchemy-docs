@@ -56,8 +56,17 @@ The recordings and screenshots of the game live in the Vercel Blob store
 `alchemy-renders`, not in git, and `vercel.json` routes their addresses to it.
 Every picture shows the game itself, with no text baked in.
 
-- [`render/README.md`](render/README.md) shows how the ability casts are
-  recorded.
+- The ability casts are recorded over `render/backdrop.png`, a 256x120 battle
+  background, the size of the game's own backdrops, which the renderer loads in
+  place of the battle's background so that the game draws, scrolls and blends it
+  itself. From an Alchemy checkout with a built `out/tbs-en`, and
+  [alchemy-devtools](https://github.com/PascalPixel/alchemy-devtools) built with
+  `--features render` (it needs libmgba), run
+  `alchemy-devtools render psynergy --all --backdrop ../alchemy-docs/render/backdrop.png --out ../renders/abilities`,
+  then publish the folder with
+  `bun scripts/renders.ts publish ../renders/abilities abilities --prune`, which
+  uploads its `index.tsv` beside the pictures. The ROM never leaves the Alchemy
+  checkout.
 - `bun scripts/renders.ts publish FOLDER PREFIX` uploads a folder of recordings,
   and `bun scripts/renders.ts check out` compares a built site's pictures with
   what the store holds; the top of `scripts/renders.ts` explains each command.
