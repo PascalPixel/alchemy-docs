@@ -8,6 +8,8 @@ if (process.env.IS_NEXT_WORKER !== 'true' && process.argv.includes('build')) pro
 /** @type {import('next').NextConfig} */
 const config = {
   output: 'export',
+  // How to work on the site is CONTRIBUTING.md; next dev writes no AGENTS.md of its own.
+  agentRules: false,
   reactStrictMode: true,
   // A static export has no image server.
   images: { unoptimized: true },
