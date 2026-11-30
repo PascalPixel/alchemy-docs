@@ -67,7 +67,7 @@ const GAMES: FeatureEntry[] = [
     title: 'Golden Sun: The Lost Age',
     tag: '2002 · 16 MB · 325 scenes · 6 languages',
     description:
-      'The 2002 sequel on the same engine, expanding to an eight-member party, 3D summons, the Lemurian Ship, and Sunshine’s Forge.',
+      'The 2002 sequel on the same code, expanding to an eight-member party, 3D summons, the Lemurian Ship, and Sunshine’s Forge.',
     renderKey: 'tlaTitle',
     alt: 'Title opening of Golden Sun: The Lost Age dropping through clouds onto Venus Lighthouse as a gull crosses the valley and revealing the full logo',
     eager: true,
@@ -77,9 +77,9 @@ const GAMES: FeatureEntry[] = [
 const ENTRIES: FeatureEntry[] = [
   {
     href: '/tbs/engine',
-    title: 'How the engine ticks',
-    tag: 'Engine & Runtime',
-    description: 'One blocking tick call and cold-start modes keep cutscenes, battles, and menus reading as plain C.',
+    title: 'How the game ticks',
+    tag: 'The system library',
+    description: 'One blocking tick call and the main routine’s engines keep cutscenes, battles, and menus reading as plain C.',
     renderKey: 'engineTick',
     alt: 'Isaac waiting on a town conversation while animations keep running behind the scenes',
   },
