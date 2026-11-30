@@ -96,7 +96,7 @@ const ENTRIES: FeatureEntry[] = [
     href: '/tbs/assets',
     title: 'Graphics, palettes, and MIDI audio',
     tag: 'Graphics & Sound',
-    description: 'Editable indexed PNGs, shared tilesets, hardware palette fades, and MusicPlayer2000 MIDI tracks.',
+    description: 'Indexed PNGs, shared tilesets, hardware palette fades, and MusicPlayer2000 MIDI tracks.',
     renderKey: 'assetsCredits',
     alt: 'Ending credits scenes crossfading with hardware palette blends in Golden Sun',
   },
@@ -345,17 +345,15 @@ export function HomePage({ renders }: { renders: HomeRenders }) {
             The Alchemy Project
           </h1>
           <p className="m-0 max-w-3xl text-lg leading-relaxed text-fd-muted-foreground">
-            Welcome to the companion wiki for{' '}
-            <strong className="font-medium text-fd-foreground">The Alchemy Project</strong>, a clean matching
-            decompilation of <strong className="font-medium text-fd-foreground">Golden Sun</strong> (2001) and{' '}
-            <strong className="font-medium text-fd-foreground">Golden Sun: The Lost Age</strong> (2002) on Nintendo’s
-            Game Boy Advance, built using nothing but the retail ROMs and done entirely by LLMs for study and
-            preservation.
+            A study of <strong className="font-medium text-fd-foreground">Golden Sun</strong> (2001) and{' '}
+            <strong className="font-medium text-fd-foreground">Golden Sun: The Lost Age</strong> (2002) for Nintendo’s
+            Game Boy Advance, written from their reconstructed source code. The source is a clean-room matching
+            decompilation, reconstructed with LLMs from the retail cartridges alone, for study and preservation.
           </p>
           <p className="m-0 max-w-3xl text-base leading-relaxed text-fd-muted-foreground">
-            Camelot’s original source code was never released. Reconstructing readable C and editable assets from all
-            twelve regional cartridges lets every page here explain how both games work from facts in the code rather
-            than playtesting, illustrated with recordings of every town, room, cutscene, battle, and ability.
+            Camelot’s original source code was never released. With readable C and assets reconstructed from all
+            twelve regional cartridges, every page here explains how both games work from facts in the code, not from
+            playtesting, illustrated with recordings of every town, room, cutscene, battle, and ability.
           </p>
         </div>
 
@@ -452,12 +450,13 @@ export function HomePage({ renders }: { renders: HomeRenders }) {
         <div className="flex flex-col gap-1.5">
           <h2 className="m-0 flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-fd-foreground">
             <Terminal className="size-5 shrink-0 text-fd-primary" aria-hidden="true" />
-            Build locally
+            Verify the source
           </h2>
           <p className="m-0 max-w-3xl text-sm leading-relaxed text-fd-muted-foreground sm:text-base">
-            Every C file, indexed PNG, MIDI track, WAV sample, and <code className="text-xs">.po</code> dialogue
-            catalog compiles back byte-for-byte into all twelve original retail ROMs across Japanese, English, German,
-            Spanish, French, and Italian. No original game ROMs are distributed in the repository.
+            Building the source checks it. Every C file, indexed PNG, MIDI track, WAV sample, and{' '}
+            <code className="text-xs">.po</code> dialogue catalog has to come out identical to the original cartridge,
+            compared by checksum, in each of the twelve editions across Japanese, English, German, Spanish, French,
+            and Italian. No original game ROMs are distributed in the repository.
           </p>
         </div>
 
@@ -466,7 +465,9 @@ export function HomePage({ renders }: { renders: HomeRenders }) {
             <CodeBlock title="Terminal" icon={<Terminal className="size-3.5" />} className="my-0">
               <Pre className="px-4 font-mono text-[13px] text-fd-foreground">
                 <code>
-                  {'git clone --recurse-submodules https://github.com/PascalPixel/alchemy\n'}
+                  {'git clone https://github.com/PascalPixel/alchemy\n'}
+                  {'git clone https://github.com/PascalPixel/alchemy-gcc\n'}
+                  {'make -C alchemy-gcc install\n'}
                   {'cd alchemy\n'}
                   {'make'}
                 </code>
