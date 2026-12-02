@@ -1649,7 +1649,9 @@ function checkArrangement() {
       for (const p of pagesWritten) if (p.startsWith(from)) failures.push(`the redirect from ${r.source} hides ${p}, a page the build writes`);
       continue;
     }
-    if (!/^https?:/.test(to) && !pagesWritten.has(to)) failures.push(`the redirect from ${r.source} leads to ${r.destination}, which the build doesn't write`);
+    // A file served as it is (public/PROGRESS_CHART.png) is written too.
+    const served = existsSync(join(docs, 'public', to));
+    if (!/^https?:/.test(to) && !pagesWritten.has(to) && !served) failures.push(`the redirect from ${r.source} leads to ${r.destination}, which the build doesn't write`);
     if (pagesWritten.has(r.source)) failures.push(`the redirect from ${r.source} hides a page the build writes`);
     if (redirects.some((s) => s.source === to)) failures.push(`the redirect from ${r.source} leads to another redirect, ${to}`);
   }
