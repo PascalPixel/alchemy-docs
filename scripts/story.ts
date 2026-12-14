@@ -571,12 +571,21 @@ type SceneRow = { id: number; name: string; overlay: number; group: number; kind
 // MapsWork (map/resources.s).
 const enumNames = (path: string, pattern: RegExp) => new Map(existsSync(path) ? [...readFileSync(path, 'utf8').matchAll(pattern)].map((m, i) => [m[1], i] as const) : []);
 const areaIds = enumNames(gamePath('include/area_ids.h'), /^\s*(AREA_\w+)\s*,/gm);
-const mapIndices = enumNames(gamePath('src/map/resources.s'), /^[ \t]+map\s+(\w+)\s*,/gm);
+// Since 4 December 2026 the map and scene tables are TSV files with a header
+// row; before, they were the assembler macros map and scene.
+const tsvRows = (path: string) => readFileSync(path, 'utf8').split('\n').slice(1).filter((l) => l.trim()).map((l) => l.split('\t'));
+const mapIndices = existsSync(gamePath('src/map/resources.tsv'))
+  ? new Map(tsvRows(gamePath('src/map/resources.tsv')).map((r, i) => [r[0], i] as const))
+  : enumNames(gamePath('src/map/resources.s'), /^[ \t]+map\s+(\w+)\s*,/gm);
 const overlayIds = new Map<string, number>();
 const overlayId = (name: string) => overlayIds.get(name) ?? overlayIds.set(name, overlayIds.size).get(name)!;
 const numbered = (text: string, names: Map<string, number>) => (/^-?\d/.test(text) ? Number(text) : (names.get(text) ?? NaN));
 const scenes: SceneRow[] = [];
-for (const line of readFileSync(gamePath(SCENE_TABLE), 'utf8').split('\n')) {
+const sceneTsv = gamePath(SCENE_TABLE.replace(/\.s$/, '.tsv'));
+const sceneLines = existsSync(sceneTsv)
+  ? tsvRows(sceneTsv).map((r) => `scene ${r.slice(0, 5).join(', ')}`)
+  : readFileSync(gamePath(SCENE_TABLE), 'utf8').split('\n');
+for (const line of sceneLines) {
   const m = line.match(/^\s*(?:scene|map_header)\s+(\w*)\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)/);
   if (m) scenes.push({ id: scenes.length, name: m[1], overlay: /^\d/.test(m[2]) ? Number(m[2]) : overlayId(m[2]), group: numbered(m[3], areaIds), kind: Number(m[4]), map: numbered(m[5], mapIndices), file: '' });
 }

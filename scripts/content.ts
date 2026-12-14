@@ -44,16 +44,27 @@ const github = 'https://github.com/PascalPixel/alchemy/blob/main';
 // picture an index lists is shown only when the store has it.
 const stored = readManifest(docs);
 const store = storeUrl(docs);
-// A game's scene table, ScenesWork.
-const sceneTable = (game: string) => `games/${game}/src/field/scenes.s`;
+// A game's scene table, ScenesWork: a TSV with a header row since 4 December
+// 2026 (name, overlay, area, …), the assembler macro scene before.
+const sceneTable = (game: string) => {
+  const tsv = `games/${game}/src/field/scenes.tsv`;
+  return existsSync(join(repo, tsv)) ? tsv : `games/${game}/src/field/scenes.s`;
+};
+// Its rows in order, each a scene's symbol (empty for a row without one) and
+// its area.
+function sceneRows(game: string): { name: string; area: string }[] {
+  const table = join(repo, sceneTable(game));
+  if (!existsSync(table)) return [];
+  const text = readFileSync(table, 'utf8');
+  if (table.endsWith('.tsv')) return text.split('\n').slice(1).filter((l) => l.trim()).map((l) => l.split('\t')).map((r) => ({ name: r[0] ?? '', area: r[2] ?? '' }));
+  return [...text.matchAll(/^[ \t]+scene (\w*),[ \t]*\w+,[ \t]*(\w+)/gm)].map((m) => ({ name: m[1], area: m[2] }));
+}
 // A game's scenes by symbol, numbered as its scene table lists them; none
 // where the game has no scene table.
 const sceneIdsByGame = new Map<Game, Map<string, number>>();
 function sceneIds(game: Game): Map<string, number> {
   if (!sceneIdsByGame.has(game)) {
-    const table = join(repo, sceneTable(game));
-    const rows = existsSync(table) ? [...readFileSync(table, 'utf8').matchAll(/^[ \t]+scene (\w*),/gm)] : [];
-    sceneIdsByGame.set(game, new Map(rows.map((m, i) => [m[1], i] as const)));
+    sceneIdsByGame.set(game, new Map(sceneRows(game).map((r, i) => [r.name, i] as const)));
   }
   return sceneIdsByGame.get(game)!;
 }
@@ -2021,13 +2032,12 @@ const titleSources = new Map<Game, { mapDocs: Map<string, string>; areaNames: Ma
 function sceneAreaNames(game: Game): Map<string, string> {
   const out = new Map<string, string>();
   const read = (path: string) => (existsSync(join(repo, path)) ? readFileSync(join(repo, path), 'utf8') : '');
-  const scenes = read(`games/${game}/src/field/scenes.s`);
   const rules = read(`games/${game}/src/field/area_name_rules.s`).split(/^AreaNameRules:/m)[1]?.split(/^[ \t]+\.global /m)[0] ?? '';
   const po = read(`games/${game}/text/en.po`);
   const base = po.match(/msgctxt "MsgDebugAreaName"\nmsgid "(\d+)"/);
   if (!base) return out;
   const text = new Map([...po.matchAll(/^msgid "(\d+)"\nmsgstr "((?:[^"\\]|\\.)*)"/gm)].map((m) => [Number(m[1]), m[2]]));
-  const areaOf = new Map([...scenes.matchAll(/^[ \t]+scene (\w+), \w+, (\w+),/gm)].map((m) => [m[1], m[2]]));
+  const areaOf = new Map(sceneRows(game).filter((r) => r.name).map((r) => [r.name, r.area]));
   const named = [...rules.matchAll(/^[ \t]+(scene|area)_name (\w+), -1, (\d+)/gm)].map((m) => ({ scene: m[1] === 'scene' ? m[2] : '', area: m[1] === 'area' ? m[2] : '', name: text.get(Number(base[1]) + Number(m[3])) }));
   for (const [scene, area] of areaOf) {
     const rule = named.find((r) => r.scene === scene || r.area === area);
