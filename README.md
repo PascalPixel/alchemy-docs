@@ -19,8 +19,8 @@ bun run build    # the site, in out/
 bun run dev      # serve it while you edit
 ```
 
-Vercel publishes the site on every push here, and once a day, at midnight UTC,
-when Alchemy's main branch changed that day.
+Vercel publishes the site on every push here, built from Alchemy's main branch
+as it is then. To pick up a change in Alchemy alone, redeploy it in Vercel.
 
 The app is Fumadocs' Next.js template, exported as a static site, with the docs
 at the site's root. So that it builds on 4 cores and 8 GB, each page is compiled
